@@ -1,0 +1,11 @@
+# Project-local crates.io mirror for environments where the default
+# crates.io index is slow or unreachable. Remove this file to use crates.io
+# directly.
+[source.crates-io]
+replace-with = "rsproxy-sparse"
+
+[source.rsproxy-sparse]
+registry = "sparse+https://rsproxy.cn/index/"
+
+[net]
+git-fetch-with-cli = true

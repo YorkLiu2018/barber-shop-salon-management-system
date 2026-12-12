@@ -1,0 +1,3 @@
+# Migration SQL checksums are computed on LF-normalized content.
+# Keep SQL checked out with LF so the checksum is independent of Git settings.
+*.sql text eol=lf
