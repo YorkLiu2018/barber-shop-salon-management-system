@@ -317,3 +317,35 @@ export interface HealthInfo {
   journalMode: string
   foreignKeys: boolean
 }
+
+export type ConsumptionGranularity = 'year' | 'month' | 'quarter'
+
+export interface ConsumptionPoint {
+  label: string
+  from: string
+  to: string
+  consumeCents: number
+  refundCents: number
+  transactionCount: number
+}
+
+export interface CustomerConsumptionStats {
+  customerId: number
+  granularity: ConsumptionGranularity
+  year: number
+  month: number | null
+  quarter: number | null
+  totalConsumeCents: number
+  totalRefundCents: number
+  transactionCount: number
+  averageCents: number
+  points: ConsumptionPoint[]
+}
+
+export interface CustomerStatsQuery {
+  customerId: number
+  granularity: ConsumptionGranularity
+  year: number
+  month: number | null
+  quarter: number | null
+}

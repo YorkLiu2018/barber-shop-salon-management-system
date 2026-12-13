@@ -2,6 +2,7 @@ pub mod audit;
 pub mod backup;
 pub mod card;
 pub mod customer;
+pub mod customer_stats;
 pub mod enums;
 pub mod health;
 pub mod reports;

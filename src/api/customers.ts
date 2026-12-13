@@ -1,6 +1,8 @@
 import { invokeCommand } from './client'
 import type {
   CreateCustomerInput,
+  CustomerConsumptionStats,
+  CustomerStatsQuery,
   CustomerDetail,
   CustomerStatus,
   CustomerSummary,
@@ -49,4 +51,10 @@ export function listCustomerTransactions(
     limit,
     offset,
   })
+}
+
+export function getCustomerConsumptionStats(
+  query: CustomerStatsQuery,
+): Promise<CustomerConsumptionStats> {
+  return invokeCommand<CustomerConsumptionStats>('get_customer_consumption_stats', { query })
 }

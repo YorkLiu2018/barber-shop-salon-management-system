@@ -3,6 +3,7 @@ pub mod audit_query;
 pub mod auth;
 pub mod backup;
 pub mod customer;
+pub mod customer_stats;
 pub mod export;
 pub mod health;
 pub mod integrity;

@@ -82,6 +82,12 @@ string_enum!(TransactionStatus {
     Voided => "voided",
 });
 
+string_enum!(ConsumptionGranularity {
+    Year => "year",
+    Month => "month",
+    Quarter => "quarter",
+});
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -142,6 +148,14 @@ mod tests {
         assert_eq!(
             ServiceItemStatus::from_db("inactive").unwrap(),
             ServiceItemStatus::Inactive
+        );
+
+        assert_eq!(ConsumptionGranularity::Year.as_str(), "year");
+        assert_eq!(ConsumptionGranularity::Month.as_str(), "month");
+        assert_eq!(ConsumptionGranularity::Quarter.as_str(), "quarter");
+        assert_eq!(
+            ConsumptionGranularity::from_db("quarter").unwrap(),
+            ConsumptionGranularity::Quarter
         );
 
         assert_eq!(TransactionStatus::Completed.as_str(), "completed");

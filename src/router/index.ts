@@ -8,6 +8,8 @@ import StaffListView from '@/views/staff/StaffListView.vue'
 import ServiceItemListView from '@/views/service-items/ServiceItemListView.vue'
 import AuditLogView from '@/views/audit/AuditLogView.vue'
 import SettingsView from '@/views/settings/SettingsView.vue'
+import HelpView from '@/views/help/HelpView.vue'
+import ContactView from '@/views/contact/ContactView.vue'
 import LoginView from '@/views/login/LoginView.vue'
 import SetupView from '@/views/setup/SetupView.vue'
 import NotFoundView from '@/views/NotFoundView.vue'
@@ -74,6 +76,18 @@ const router = createRouter({
           name: 'settings',
           component: SettingsView,
           meta: { title: '系统设置', adminOnly: true },
+        },
+        {
+          path: 'help',
+          name: 'help',
+          component: HelpView,
+          meta: { title: '使用说明' },
+        },
+        {
+          path: 'contact',
+          name: 'contact',
+          component: ContactView,
+          meta: { title: '联系我们' },
         },
       ],
     },

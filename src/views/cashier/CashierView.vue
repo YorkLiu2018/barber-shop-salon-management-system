@@ -25,14 +25,19 @@ import {
   useMessage,
 } from 'naive-ui'
 import type { DataTableColumns } from 'naive-ui'
-import { getCustomer, searchCustomers } from '@/api/customers'
+import type { EChartsOption } from 'echarts'
+import EChart from '@/components/common/EChart.vue'
+import { getCustomer, getCustomerConsumptionStats, searchCustomers } from '@/api/customers'
 import { listServiceItems } from '@/api/serviceItems'
 import { consume, recharge } from '@/api/transactions'
 import { ApiClientError } from '@/api/client'
 import { useAuthStore } from '@/stores/auth'
 import type {
+  CustomerConsumptionStats,
   CustomerDetail,
   CustomerSummary,
+  ConsumptionGranularity,
+  CustomerStatsQuery,
   PayMethod,
   ServiceItemPublic,
   TransactionPublic,
@@ -60,6 +65,26 @@ const searching = ref(false)
 const loadingCustomer = ref(false)
 const selected = ref<CustomerDetail | null>(null)
 const serviceItems = ref<ServiceItemPublic[]>([])
+
+const currentYear = new Date().getFullYear()
+const statsGranularity = ref<ConsumptionGranularity>('year')
+const statsYear = ref(currentYear)
+const statsMonth = ref(new Date().getMonth() + 1)
+const statsQuarter = ref(Math.floor(new Date().getMonth() / 3) + 1)
+const stats = ref<CustomerConsumptionStats | null>(null)
+const statsLoading = ref(false)
+const yearOptions = Array.from({ length: currentYear - 2000 + 1 }, (_, index) => ({
+  label: `${currentYear - index} 年`,
+  value: currentYear - index,
+}))
+const monthOptions = Array.from({ length: 12 }, (_, index) => ({
+  label: `${index + 1} 月`,
+  value: index + 1,
+}))
+const quarterOptions = Array.from({ length: 4 }, (_, index) => ({
+  label: `第 ${index + 1} 季度`,
+  value: index + 1,
+}))
 
 const consumeMode = ref<'items' | 'manual' | 'recharge'>('items')
 const cart = reactive<{ item: ServiceItemPublic; quantity: number }[]>([])
@@ -130,6 +155,39 @@ const cartTotalCents = computed(() =>
 
 const manualTotalCents = computed(() => parsePositiveYuanToCents(manualAmount.value) ?? 0)
 
+const statsChartOption = computed<EChartsOption>(() => {
+  const points = stats.value?.points ?? []
+  return {
+    tooltip: {
+      trigger: 'axis',
+      valueFormatter: (value) => formatCents(Number(value)),
+    },
+    grid: { left: 16, right: 24, top: 24, bottom: 16, containLabel: true },
+    xAxis: {
+      type: 'category',
+      data: points.map((point) => point.label),
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: { formatter: (value: number) => `¥${Math.round(value / 100)}` },
+      splitLine: { lineStyle: { color: '#eef2f7' } },
+    },
+    series: [
+      {
+        name: '消费金额',
+        type: 'line',
+        smooth: true,
+        symbolSize: 6,
+        data: points.map((point) => point.consumeCents),
+        itemStyle: { color: '#2563eb' },
+        lineStyle: { width: 3 },
+        areaStyle: { color: 'rgba(37, 99, 235, 0.10)' },
+      },
+    ],
+  }
+})
+
 const consumeTotalCents = computed(() =>
   consumeMode.value === 'items' ? cartTotalCents.value : manualTotalCents.value,
 )
@@ -182,6 +240,8 @@ async function selectCustomer(customerId: number) {
   loadingCustomer.value = true
   try {
     selected.value = await getCustomer(customerId)
+    stats.value = null
+    await loadStats()
     consumeMode.value = 'items'
     cart.splice(0, cart.length)
     manualAmount.value = ''
@@ -199,6 +259,7 @@ async function selectCustomer(customerId: number) {
 
 function clearSelection() {
   selected.value = null
+  stats.value = null
   searchResults.value = []
   searchText.value = ''
 }
@@ -347,6 +408,26 @@ async function submitRecharge() {
 async function refreshSelected() {
   if (!selected.value) return
   selected.value = await getCustomer(selected.value.customer.id)
+  await loadStats()
+}
+
+async function loadStats() {
+  if (!selected.value) return
+  const query: CustomerStatsQuery = {
+    customerId: selected.value.customer.id,
+    granularity: statsGranularity.value,
+    year: statsYear.value,
+    month: statsGranularity.value === 'month' ? statsMonth.value : null,
+    quarter: statsGranularity.value === 'quarter' ? statsQuarter.value : null,
+  }
+  statsLoading.value = true
+  try {
+    stats.value = await getCustomerConsumptionStats(query)
+  } catch (error) {
+    message.error(error instanceof Error ? error.message : '消费统计加载失败。')
+  } finally {
+    statsLoading.value = false
+  }
 }
 
 function handleShortcut(event: KeyboardEvent) {
@@ -616,6 +697,70 @@ onBeforeUnmount(() => {
         </n-card>
       </n-grid-item>
     </n-grid>
+
+    <n-card v-if="selected" :bordered="false" class="statistics-card" title="客户消费统计">
+      <div class="statistics-head">
+        <div>
+          <div class="statistics-title">{{ selected.customer.name }} 的累计消费</div>
+          <div class="statistics-subtitle">
+            按消费流水统计，退款单列；切换年度 / 月度 / 季度查看消费曲线。
+          </div>
+        </div>
+        <n-space align="center" :size="10" wrap>
+          <n-radio-group v-model:value="statsGranularity" size="small" @update:value="loadStats">
+            <n-radio-button value="year">年度</n-radio-button>
+            <n-radio-button value="month">月度</n-radio-button>
+            <n-radio-button value="quarter">季度</n-radio-button>
+          </n-radio-group>
+          <n-select
+            v-model:value="statsYear"
+            :options="yearOptions"
+            size="small"
+            style="width: 100px"
+            @update:value="loadStats"
+          />
+          <n-select
+            v-if="statsGranularity === 'month'"
+            v-model:value="statsMonth"
+            :options="monthOptions"
+            size="small"
+            style="width: 90px"
+            @update:value="loadStats"
+          />
+          <n-select
+            v-if="statsGranularity === 'quarter'"
+            v-model:value="statsQuarter"
+            :options="quarterOptions"
+            size="small"
+            style="width: 110px"
+            @update:value="loadStats"
+          />
+        </n-space>
+      </div>
+
+      <n-spin :show="statsLoading">
+        <div class="statistics-metrics">
+          <div>
+            <div class="metric-label">消费总额</div>
+            <div class="metric-value">{{ formatCents(stats?.totalConsumeCents ?? 0) }}</div>
+          </div>
+          <div>
+            <div class="metric-label">消费笔数</div>
+            <div class="metric-value metric-value--small">{{ stats?.transactionCount ?? 0 }} 笔</div>
+          </div>
+          <div>
+            <div class="metric-label">平均每笔</div>
+            <div class="metric-value metric-value--small">{{ formatCents(stats?.averageCents ?? 0) }}</div>
+          </div>
+          <div>
+            <div class="metric-label">退款金额</div>
+            <div class="metric-value metric-value--small">{{ formatCents(stats?.totalRefundCents ?? 0) }}</div>
+          </div>
+        </div>
+        <e-chart v-if="stats && stats.transactionCount > 0" :option="statsChartOption" :height="280" />
+        <n-empty v-else description="该时间段暂无消费记录" />
+      </n-spin>
+    </n-card>
 
     <n-modal
       v-model:show="showConsumeConfirm"
@@ -926,5 +1071,60 @@ onBeforeUnmount(() => {
 
 .money {
   font-variant-numeric: tabular-nums;
+}
+
+.statistics-card {
+  margin-top: 16px;
+  border-radius: 12px;
+}
+
+.statistics-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.statistics-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #111827;
+}
+
+.statistics-subtitle {
+  margin-top: 4px;
+  color: #9ca3af;
+  font-size: 12px;
+}
+
+.statistics-metrics {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+  margin: 16px 0 8px;
+}
+
+.statistics-metrics > div {
+  background: #f8fafc;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+
+.metric-label {
+  color: #6b7280;
+  font-size: 12px;
+}
+
+.metric-value {
+  margin-top: 6px;
+  font-size: 24px;
+  font-weight: 700;
+  color: #111827;
+  font-variant-numeric: tabular-nums;
+}
+
+.metric-value--small {
+  font-size: 19px;
 }
 </style>

@@ -135,6 +135,7 @@ pub fn run() {
             commands::transaction::list_transactions,
             commands::transaction::get_transaction_detail,
             commands::integrity::check_integrity,
+            commands::stats::get_customer_consumption_stats,
             commands::system::get_setup_status,
             commands::system::update_shop_name,
             commands::system::list_audit_logs,

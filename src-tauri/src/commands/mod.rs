@@ -5,6 +5,7 @@ pub mod health;
 pub mod integrity;
 pub mod service_item;
 pub mod staff;
+pub mod stats;
 pub mod system;
 pub mod transaction;
 

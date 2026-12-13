@@ -12,13 +12,17 @@ import {
   ReceiptOutline,
   SettingsOutline,
   ShieldCheckmarkOutline,
+  BookOutline,
+  CallOutline,
   StatsChartOutline,
 } from '@vicons/ionicons5'
+import { useAppStore } from '@/stores/app'
 import { useAuthStore } from '@/stores/auth'
 
 const route = useRoute()
 const router = useRouter()
 const authStore = useAuthStore()
+const appStore = useAppStore()
 
 function renderIcon(icon: Component) {
   return () => h(NIcon, null, { default: () => h(icon) })
@@ -39,6 +43,10 @@ const menuOptions = computed<MenuOption[]>(() => {
       { label: '系统设置', key: '/settings', icon: renderIcon(SettingsOutline) },
     )
   }
+  options.push(
+    { label: '使用说明', key: '/help', icon: renderIcon(BookOutline) },
+    { label: '联系我们', key: '/contact', icon: renderIcon(CallOutline) },
+  )
   return options
 })
 
@@ -66,7 +74,7 @@ function handleUpdateValue(key: string) {
       <n-menu :value="activeKey" :options="menuOptions" @update:value="handleUpdateValue" />
     </div>
 
-    <div class="sidebar__footer">v0.1.0 · 本地单机版</div>
+    <div class="sidebar__footer">v{{ appStore.health?.appVersion ?? '1.1.0' }} · 本地单机版</div>
   </div>
 </template>
 

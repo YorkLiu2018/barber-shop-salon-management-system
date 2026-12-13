@@ -11,6 +11,7 @@ const appStore = useAppStore()
 const authStore = useAuthStore()
 const router = useRouter()
 const showChangePassword = ref(false)
+const appVersion = computed(() => appStore.health?.appVersion ?? '1.1.0')
 
 const statusType = computed<'default' | 'success' | 'error'>(() => {
   if (appStore.loading) return 'default'
@@ -34,7 +35,7 @@ async function handleLogout() {
   <header class="app-header">
     <div class="app-header__left">
       <span class="app-header__title">{{ authStore.shopName }}</span>
-      <n-tag type="info" size="small" round>v0.1.0</n-tag>
+      <n-tag type="info" size="small" round>v{{ appVersion }}</n-tag>
     </div>
 
     <n-space align="center" :size="12">

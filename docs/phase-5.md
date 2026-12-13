@@ -46,7 +46,7 @@
 
 - `bundle.targets = ["nsis"]`，Windows x64；数据库在 AppData，不写入安装目录。
 - WebView2 使用 `offlineInstaller` 模式，安装包内置运行时安装程序，全新离线 Windows 电脑无需联网安装 WebView2（安装包因此更大）。
-- 安装包：`src-tauri/target/release/bundle/nsis/理发店会员管理系统_0.1.0_x64-setup.exe`。
+- 安装包：`src-tauri/target/release/bundle/nsis/理发店会员管理系统_1.1.0_x64-setup.exe`。
 - 主程序：`src-tauri/target/release/salon-manager.exe`。
 - 安装/升级/卸载不删除 `%APPDATA%\com.salon.manager\salon.db`。
 
@@ -55,4 +55,4 @@
 - Rust 测试：备份可打开、恢复替换数据、恢复前备份存在、错误密码/坏文件拒绝。
 - 手工：系统设置页备份按钮打开文件夹选择器；完整性检查显示“余额与流水一致”。
 - NSIS 安装包已实际静默安装到临时目录验证：安装目录包含 `salon-manager.exe`、`reset-admin.exe`、`uninstall.exe`；安装版登录页正常显示，数据库仍从 `%APPDATA%` 读取。
-- 安装包：`src-tauri/target/release/bundle/nsis/理发店会员管理系统_0.1.0_x64-setup.exe`（约 289 MiB，内含离线 WebView2 安装程序）。
+- 安装包：`src-tauri/target/release/bundle/nsis/理发店会员管理系统_1.1.0_x64-setup.exe`（约 289 MiB，内含离线 WebView2 安装程序）。

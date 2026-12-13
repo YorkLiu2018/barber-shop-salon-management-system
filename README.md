@@ -2,7 +2,7 @@
 
 面向单店理发店的 Windows 单机桌面管理系统，覆盖会员卡、充值、消费、退款、调账、员工权限、流水审计、经营报表、备份恢复和 CSV 导出。数据全部保存在本机 SQLite，不依赖云服务或数据库服务器，断网可正常使用。
 
-当前状态：**阶段 1–6 全部完成**。核心业务通过 Rust 集成测试，前端通过类型检查、ESLint、Vitest 和构建，已配置 NSIS 安装包。
+当前版本：**v1.1.0**。阶段 1–6 全部完成。核心业务通过 Rust 集成测试，前端通过类型检查、ESLint、Vitest 和构建，已配置 NSIS 安装包。
 
 ## 技术栈
 
@@ -17,9 +17,11 @@
 - **登录与员工**：首次初始化管理员、登录/退出、改密、员工新增/编辑/停用/重置密码；最后一个启用管理员受保护。
 - **客户与会员卡**：手机号唯一、开客户自动开卡、搜索（姓名/手机号/后四位）、编辑、停用/启用、客户详情与最近流水。
 - **收银台**：大字号客户搜索、服务项目选择、数量调整、手动金额、充值（实收+赠送+支付方式）、二次确认、余额不足管理员授权透支。
+- **客户消费统计**：选中客户后按年度/月度/季度查看消费曲线、消费总额、笔数、平均每笔和退款金额。
 - **流水**：管理员全量查询、类型/客户/员工/日期筛选、分页、明细；退款（累计上限）、调账（必须原因）。
 - **报表**：今日/本月充值、赠送、消费、退款、调账、新增客户；近 7/30 天 ECharts 趋势；余额排行；员工操作；项目销量。
 - **审计**：登录、客户、员工、充值、消费、退款、调账、备份恢复、CSV 导出等操作可查询，不可删除。
+- **使用说明/联系我们**：内置完整操作说明、安装部署环境、备份重要性与操作步骤；联系我们展示开发者刘昌元及电话/邮箱。
 - **数据安全**：所有资金写入 SQLite 事务、整数分、幂等键；启动对账，不一致进入安全模式阻断资金命令。
 - **备份恢复**：一键备份到用户选择目录、文件名带时间戳；恢复需管理员密码并在恢复前自动备份当前库；超过 7 天未备份温和提醒。
 - **导出**：客户列表、流水列表 CSV（UTF-8 BOM，Excel 可直接打开）。
@@ -55,7 +57,7 @@ npm run tauri:build
 
 产物：
 
-- 安装包：`src-tauri/target/release/bundle/nsis/理发店会员管理系统_0.1.0_x64-setup.exe`
+- 安装包：`src-tauri/target/release/bundle/nsis/理发店会员管理系统_1.1.0_x64-setup.exe`
 - 主程序：`src-tauri/target/release/salon-manager.exe`
 - 密码重置工具：安装目录中的 `reset-admin.exe`（构建前会从 `src-tauri/binaries/reset-admin-x86_64-pc-windows-msvc.exe` 打入安装包）
 
@@ -111,7 +113,7 @@ cargo clippy --all-targets -- -D warnings
 cargo test
 ```
 
-当前测试规模：Rust **76** 个测试（18 库内 + 58 集成）、Vitest **10** 个测试。详见 [docs/phase-2.md](docs/phase-2.md) 和 [docs/acceptance.md](docs/acceptance.md)。
+当前测试规模：Rust **78** 个测试（20 库内 + 58 集成）、Vitest **10** 个测试。详见 [docs/phase-2.md](docs/phase-2.md) 和 [docs/acceptance.md](docs/acceptance.md)。
 
 ## 目录结构
 
@@ -160,4 +162,6 @@ docs/
 - 阶段 4：流水、报表、员工/服务项目、审计：[docs/phase-4.md](docs/phase-4.md)
 - 阶段 5：备份恢复、CSV、CLI、打包：[docs/phase-5.md](docs/phase-5.md)
 - 阶段 6：验收与优化：[docs/phase-6.md](docs/phase-6.md)
+- 使用操作/部署/备份说明：[docs/user-guide.md](docs/user-guide.md)
+- v1.1.0 发布说明：[docs/release-notes-1.1.0.md](docs/release-notes-1.1.0.md)
 - 验收清单：[docs/acceptance.md](docs/acceptance.md)
